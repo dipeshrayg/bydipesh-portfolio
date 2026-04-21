@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dipesh Ray</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background: #fff;
+    }
+
+    /* ── SIDEBAR ─────────────────────────────── */
+    .sidebar {
+      width: 260px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #3a2218 0%, #2b2b2b 20%, #2b2b2b 100%);
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+    }
+
+    .sidebar-logo {
+      padding: 28px 20px 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sidebar-logo img {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .sidebar-title {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      color: #e5ddd0;
+      padding: 6px 20px 18px;
+      font-weight: 400;
+    }
+
+    .sidebar-nav { flex: 1; }
+    .sidebar-nav ul { list-style: none; }
+
+    .nav-main-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nav-main-label .arrow { font-size: 10px; }
+
+    .nav-sub a {
+      display: block;
+      padding: 8px 20px 8px 36px;
+      color: #b8b8b8;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+    .nav-sub a:hover { color: #fff; }
+
+    .nav-top-link a {
+      display: block;
+      padding: 10px 20px;
+      color: #b8b8b8;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .nav-top-link a:hover { color: #fff; }
+
+    /* ── SEARCH ──────────────────────────────── */
+    .search-btn {
+      position: fixed;
+      top: 18px; right: 18px;
+      z-index: 200;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* ── MAIN CONTENT ────────────────────────── */
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 290px;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .hero-box {
+      position: relative;
+      border: 2px solid #fff;
+      padding: 20px 70px;
+    }
+
+    .hero-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 54px;
+      font-weight: 300;
+      color: #fff;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    /* CTA ROW */
+    .cta-row {
+      display: flex;
+      background: #2b2b2b;
+    }
+
+    .cta-btn {
+      flex: 1;
+      padding: 18px 10px;
+      text-align: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 400;
+      text-decoration: none;
+      border: 1px solid #555;
+      border-top: none;
+      border-bottom: none;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .cta-btn:first-child { border-left: none; }
+    .cta-btn:last-child  { border-right: none; }
+    .cta-btn:hover { background: #3a3a3a; }
+
+    /* 3-COLUMN CAROUSELS */
+    .gallery-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #222;
+    }
+
+    .carousel {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.55s ease;
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 9px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      z-index: 5;
+    }
+
+    .c-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.8);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.2s;
+      padding: 0;
+    }
+    .c-dot.active { background: rgba(255,255,255,0.9); }
+
+    /* 4-COLUMN THUMBNAILS */
+    .gallery-4col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #f2f0ed;
+    }
+
+    .thumb-tile {
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thumb-tile img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s;
+    }
+    .thumb-tile:hover img { transform: scale(1.04); }
+
+    /* 2-COLUMN LABELED */
+    .gallery-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f2f0ed;
+    }
+
+    .labeled-photo img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      aspect-ratio: 16/10;
+    }
+
+    .photo-label {
+      text-align: center;
+      padding: 11px 10px;
+      font-size: 14px;
+      color: #555;
+      text-decoration-line: underline;
+      background: #f2f0ed;
+      cursor: pointer;
+    }
+
+    /* SOCIAL ROW */
+    .social-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 20px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+
+    .social-icon {
+      display: block;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .social-icon img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+    }
+
+    /* BOTTOM 3-COL */
+    .gallery-3col-bottom {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #222;
+    }
+
+    .gallery-3col-bottom img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      aspect-ratio: 3/2;
+    }
+
+    /* FOOTER */
+    .footer {
+      position: relative;
+      min-height: 140px;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-email {
+      position: relative;
+      color: #222;
+      font-size: 16px;
+      text-decoration: underline;
+      z-index: 2;
+      padding: 30px;
+    }
+
+    /* INFO ICON */
+    .info-btn {
+      position: fixed;
+      bottom: 18px;
+      left: 272px;
+      z-index: 200;
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 50%;
+      width: 26px; height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .sidebar { width: 210px; }
+      .main-content { margin-left: 210px; }
+      .hero-title { font-size: 36px; }
+      .gallery-3col { grid-template-columns: 1fr; }
+      .gallery-4col { grid-template-columns: 1fr 1fr; }
+      .gallery-3col-bottom { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; }
+      .gallery-4col { grid-template-columns: 1fr 1fr; }
+      .gallery-2col { grid-template-columns: 1fr; }
+      .gallery-3col-bottom { grid-template-columns: 1fr; }
+      .cta-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Search -->
+<button class="search-btn" aria-label="Search">🔍</button>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUAXQkLP82K87XvJBKQyo-eBtMJZMDOZcjhkQVoNxA1bk_hFSewLL0XN1HW8A2O9tLLzXpifwTZdoy9h7AiXQczMy8wephGQrB3LF-2bIPTsy62eS_taEwso2WSN8jE5e1yDp_X93jkTD1ZcWWREf4PmS2-tM2GPr83QJuA4B2X6GRL_SwzS6WHLTJ0=w16383" alt="Logo">
+  </div>
+  <div class="sidebar-title">Dipesh Ray</div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li>
+        <div class="nav-main-label" id="mainToggle">
+          <span class="arrow">▲</span> Main
+        </div>
+        <ul class="nav-sub" id="mainSub">
+          <li><a href="#">Potraits</a></li>
+          <li><a href="#">Nature</a></li>
+          <li><a href="#">Animal</a></li>
+          <li><a href="#">Bird</a></li>
+          <li><a href="#">Digital Arts</a></li>
+          <li><a href="#">Mix photos</a></li>
+        </ul>
+      </li>
+      <li class="nav-top-link"><a href="#">Stand Against Corruption</a></li>
+      <li class="nav-top-link"><a href="#">About</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- HERO -->
+  <div class="hero" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDrWSiZdIPA-m-B7_lX2vMyhR9_miAIVaH_2kg240XCdY_UsL2KfpStIX3My_DQQMBhunRyyv7Xl4BVit-Duc7nKylcDl9_cfn1OD_IKuM-23j7pfWMbpW1fQZNRudm4tRx6XInq2iovoGbiKNJvbQISSb4aLuwGQz9HjvYTsE5Eo-SWhx7gDOlYtE=w16383')">
+    <div class="hero-box">
+      <h1 class="hero-title">Desolated.muse</h1>
+    </div>
+  </div>
+
+  <!-- CTA BUTTONS -->
+  <div class="cta-row">
+    <a href="mailto:photography.psyc@gmail.com" class="cta-btn">Email me</a>
+    <a href="https://www.instagram.com/desolated.muse/" class="cta-btn" target="_blank" rel="noopener">Instagram</a>
+    <a href="#about" class="cta-btn">About Me</a>
+  </div>
+
+  <!-- 3-COLUMN CAROUSELS -->
+  <div class="gallery-3col">
+    <!-- Carousel 1 -->
+    <div class="carousel" data-carousel="0">
+      <div class="carousel-track">
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDULIMOR0_YAZs_c-zRfY_tPvZJsPocIh-jiFQR2RBCKXd-As14jVyS9Fay7d3v6H8E2H1bnRNxw28JBpi3MTqWQ4V2ykoBjfH51ZtsKg5zTLEkcCJpTELvGuKA1kVeTPKjNM8gZuqE50zPsiEEFS7r4tvHfLnuRt7ntI22GustkCOQxSWEQqjZHiE=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUD7zRKda0S_pGoRzu9fJI2Ho8YCyCPkHHZUwVYTpi0qcPtnZkQ2QJScYu-fAdt13RGpDUXkDSxaGuDzxgsWMnzjdmAxjuUoJ74K9HO5Os5Em0wx4gsPpUmp5mDNz_eaKgzcvYDacr0ucsluWkoh3y4NKqPOvma3bgRi6cjEKtq7ZfREQkJhjdC3fds=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUCbXUZxgaI-1jEpeG0wJ3H4xYNX5lv-w8l0U9ZQIVF8BBeKwkFAK9wwOorLmB-KUM1F3ONqNdVWvEZgdrKRvQpDCf6Gl-c9ow0XtMRp36mtfHa6KHopbC88G0cOWq62CnwS0_vi6n-e_7gk5eHXI-E-Iz4AqpqOv2YNNvnw4fmvFTokymLQZlcyAkM=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDpIviU2EpelytxXrRIC0CkSnEPd7Ye9dV1yofZsto1_fcFvpZrwJPloLNcD3GVxc7c7iv_3pngAMRW7ch7jU4kECOe8B_UVSg0Y1heeVai5PjGA9PBdJ3dBPipDbQNMyPRailSN3SQSaSxMcWvNmGk5LjECVobV_qTtN0r2WnYZMkMwUUobKx3Fjc=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDVOw5KcR0G1dEUYDig9YhuR1Jy6wxX1ZX4DjtvmnAz7_Ww_N2rdMbtsiGEsBPWWxnLm48EcB1beo6sLTw2gPELH8PN7xUbO_zUyP5UOi1Z4FIKwU7TFeYv4LDOHS7RC6MZ0V5UD7CBuVOCcU02S6SMp72yxxVoGrcuBI7HUyYVplkbB8hAa8F6=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDx4OcXdNYUOn0nOJsCbWByn0kF9DEv1KJy95v3ByX5P6ezfNLR3JKu5txf-D-DEraNrUEE34GwVuAMUmkT4oOJdCFfrx9oZXj0whSVUDOO31FAuMlMm8wY2mCQBN3sglpi51y_Wuf4QWO8HggbFC8mhqjB8Z25CBjvjIybsD3YbzB5Agy4257Z=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUATrGGp5bYMPquBj9RWHAsRboMxIs87dmlRA3c3VW_ED58VfoUBVr9vapIt75vDu8_RfgzAqG_gH_0OdjZD86g7r6YXVUZefgGn2n2VqClp7Y1eWgOY-ijpOP6B6edLHwAyNowGMFHa7sH7Y2fLOvwzdGCuRq6_NG2PEAgLLXlqkwsy3FBr4iav=w16383')"></div>
+      </div>
+      <div class="carousel-dots"></div>
+    </div>
+
+    <!-- Carousel 2 -->
+    <div class="carousel" data-carousel="1">
+      <div class="carousel-track">
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUAyYWa9DePGFuEyAFuUV2TxIiMAarhelFYwjeCFsu8TA2SnRjrY1AqW8cUazZm21OL_Fn2RcLj86Bp1_6D7n1fnMzEU1er3HFfmXqR1_5sjCPHrxU2rbKVj2AyEODvew0sUTXvwuuMba7_MJi0GPdvgaxSLUstS4veFUeOsSh6SvluOjsCumdgVQFI=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDYUL48ALCPSthQuEyBN_h_V3eFZRmA2eZpRvwnyVi0RL9gmGlq96hupGCakLa6M-VyvnwGuVO3-5gVFwZvN_Np6strBw6F3ahbENj0UcpmsT0H1cs0ZdNpZgfLPzFaedUuwGolMpFI02bmt6OGWjJ1oMT-0V3mrTeKBqe-7cT7DWtpVt9yHdtk-iI=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUATtAsedajnts18jm50aKNyq7xmQA1j2oIVQOIZn3oqPpE9Njg0v9mGKjywwtmEpml7ecVt-u5P5B6gGJk-R2e-k2OgoqVJXjkqxS5WFwiHQOEosnYUzO5gqIY7-DmzOA67PRsaqQeiN08E4NqycmFb3L-OQ-6fIkJ9Co7DG7YubRHQbUtTImW6=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUCdM0lZXxAKF47lmnMzgPYS6HAEjk4CcIX8x6kQSdamEPjFqd3lUEC1p1NvF9seIZFx7wXwdCA2xt-GXFDR_gHNupUByxvv1_9nLYJO7TfYdVyqb4wF3n_26tphEbadHm_tLEp4563_ygFgt-V8JdrhoKOOQ-RiWK1cl2Eui8TtmqpqDo8MDhZzSjk=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUAkjfjGQPsn0rxBAi30G7tAnysJECMBOdoVLnRY8AuFN9ewBoQxmj6WBtHa_-7R2jfyhW1bPmrIOHGDLpi9mH24JoQF7NQo_T_aDIgNDJ3N4Ho-84fgiucRXp_P_qfCRD0Jn_7YIPwe5wRnIaMMZhMmG-TVB8Rq1IrXhN0kFbGx6mKfQOhaT4bn=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUD22WVmEISjal4yJ1qXvzNWVMVWmQ3p6NvPS4C_WBIVjhKGQUb-jIICWKyHNAuwwBgbLfT182YFJRHLyF7px9so_KPr1VFidrMuKkkb7NJSxn9eOQMLtwGu8EiZ5ui0thk2yhwg5pQJ5OimpLwqlqMBC7-BB_CRC4rIKlcwaeWxtFfu2tr0ZcAUO0c=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUAt9D7J4gJPq6DlLe3Z7nOhCUCccvxp-jAfY3ykwZ_6lrz4mSztxOhJhKWYx5yqd-Z-x6h4RFnQzBw2PW8kVp5hf_1ROMnV0yQ1DaEaTJA4HiQVYvb1AP048JbzjCDEngXM6iSaRxobrPvHemxJdsZZP_dRpPqRNsLThz1NWTHQy2DiabR_MURCJf4=w16383')"></div>
+      </div>
+      <div class="carousel-dots"></div>
+    </div>
+
+    <!-- Carousel 3 -->
+    <div class="carousel" data-carousel="2">
+      <div class="carousel-track">
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUA4ZwELrdWkfKJyhsC_pj5bbkH5Xw-dmkZdKybvYuGLzEX_Dm56N1w2V1kwtu9RKiU0PEOkycRl9J6q-QkusH9X2oH4TwZ5ouYZfCubJ6kUCvgZo20AyZur8INtzNp8jb3NQuKBY2tpdJlC0HpdFEc55VPl1UhJOaJ4Gqm658tCUr67Ly_Dj3Fn=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUAP7kBDg88txqoz1JIe6JjLiwbjYIDV0oBdCZSwOdt6eeM6N1jRG57kt07-CPhcUTYvJASsqvPD8n0I58fMSz1sd-l2q13Aaw682e-pJs2pT4o6pWT1--MxmejKCfFSE0Pl1HV7_1rYnkHjS8nwrxZ6ot1SJXdn1pBawFxRSj-yaJEFoDiTNYrUtLE=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUCETZH1Kmjyko4hdluqoGw2NrCQjx7OykeGBc849BUMQYphlYiV43s_C-ZsI2XWxY3HfoGIKjJxPbPfqtLiKjzz7t83L285ejoNb_bQgcZHNeo78bKJYEtqedT307cWWs6t2PrN6t1SKCrLvxaVF3vpzkDNYPmq8MWycjP635lW0kPttprE2ACw=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDJ_aCET6fE55uW21-3_-pcy5f2Wxce8waIgaNar8PMtvDT-rAvMQRF8FQYn38vpgtnDvt57gmCTclCsFG7_aekfxsliPF-1dAF418gYQZpOSJfaLXY9q4ccRn6UuH9FnJKwMZOigTy_9POtxP7_RIncEBryGk-cEpMcjzSF-p5-LYiIkaOaQvb=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDD7mLHDri5GDBXNO78afkNfyx3Rdkzvz3vxJr8xtIfS54DyYICCAWs__Mwqauz34VxA-v0BrfMCsorJcsfgMFJLCGUj3muk7ebDdKQ0Z7Nba4_bbOZDNtn-pM_W42yzsYrHPsQRIbyhN0E6cV8JGT1c0a4IgxKEwHHQoctv8wET-53igNfQCwCaX8=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUDEB33ILKIt98RuAGYmm2SAJU3Fd5AUA7r4PfvDrD-S2ijL5obNcIr2kzATxmzaG_KDQb7A8AkiCxQ8kU7vYpbm9J06UaCutu4yT0b_2jQiKAty-MFJO4IlRu4LMADZJ0MAPWIjnciRlz17sWyZHK2LMjYLveXmdb2-eXa2NqYYrUHV0Uy98YTd=w16383')"></div>
+        <div class="carousel-slide" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUAgOLt32XOtwAk4TaiMWmKfYgKLC2JtNXvTgvD9Z3m8EWAYKZw5uIrA3vLUvgcZOa3O39BaVYbICntHoByCllNP7AUonn5_PvSoH9S42Gfmz4Lbhow4-Q_RvDeiiEe4PHiUwCKrXlx_ISkWMjxF-OCS_ZWA2CGbTf5HhKFl-CTywoGxOULWp-0P=w16383')"></div>
+      </div>
+      <div class="carousel-dots"></div>
+    </div>
+  </div>
+
+  <!-- 4-COLUMN THUMBNAILS -->
+  <div class="gallery-4col">
+    <div class="thumb-tile">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUAiAlD5epPmsA-jsxzi6-u1KD8UUWL9dy7mDTXrUGNqWZjr140Ml7oX4Y-pX-MAGbHLRVxOphrMlvTDcbEtV6hh61ivnjK6a37MNB7RbVLASL8w5hYCPIrCUNETu5b8KIuG8jn9olqCcGowDziTk50WsVeVKfyFTK3BBD3hIIPePU6ZsAPunIwlLqM=w16383" alt="Digital Arts">
+    </div>
+    <div class="thumb-tile">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUB20BxoZ9yhccD32vuMLJwdSITNqZZEJpeXDfhbRYbuIQV9m1l37vxVuAMzFzZrLkp2FdENTfi_ZqJ6L-2GaPFQw_DrL00FpWQgw2l__n71Hg5ZojpEeX3kV30AC44xEHWscM8driqoCQWtQ5N1Tw-DJawy8gV7EDloCnluEef1E2qZM5anKaex89GZPjv569ioOpOqciCGw6xPGTLnRi883MUgzklm36F4tfM=w1280" alt="Portraits">
+    </div>
+    <div class="thumb-tile">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUDp5TzoGk_6TG4EgFbLBcRfwqYcR6syZhaWLoGK8oy7RoP-Y16N0bE36v4iOg2PNzgbYTKwAzVkmz9SrMTuG5UhJGEzYXLQPbowHg75ZmbVFWsjNCAkHwvY8WHWuUnt3b9Rv3a1gjorcwUcyugEVc3bITjddAzp7sb7nZLmK3EXgoRioJ7JRGlwZQ8=w16383" alt="Animals">
+    </div>
+    <div class="thumb-tile">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUDAtw1L1FvR27k8czJeuV8gM_1sN_IuZOC26N1tb5b2j29d5nhA1vg9Ot6JnM4m9aJzFtpvZgL-T96J13S4IBBqvLe6vni_jWCsY6GpwOfsG60URyU02Xj8FqryuqMsx9YNGxTR02bEtzt_l0XwKRZvrTUK_GX94TCOR3ffpvISJJ3SqM1cG1a5=w16383" alt="Birds">
+    </div>
+  </div>
+
+  <!-- 2-COLUMN LABELED -->
+  <div class="gallery-2col">
+    <div class="labeled-photo">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUAi0AC6st32xl-v83p5Uyvmqkt7AU04YMBrPmXncluq-_DlMHjLY_8ZrUJoE7hGA2Fxf1_6efmUiHUGgyUvYs2euyHZd6PQYykx-oXaouIwgQc1GFr9K-jL0LlxWGWfnhZbFvdhpUGVUwz7gDcvhAQknjci3VeRCxpSeZV1XtA5_dMNQ2tL0eN08AS3aRYzS5vpk9DJaB7mIqcxHQ02nqhXzX1kmCG201F9hKk=w1280" alt="Digital Arts">
+      <div class="photo-label">Digital Arts</div>
+    </div>
+    <div class="labeled-photo">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUBZ1-vgmVyeQA9jo80-PUiXlWM01hWZlulDDYwzO2q6igigQPaOkjTvsrZ2v3s8EE0MMFtVlknmIEQBbMReakgQ7sWSfwRpSHVrF8NxeOX9O8vel25GzIyPXJWkDsVD30LSDonX_o3SK8e3cHxbOOJuaftVJRJ3PK8YLGSx-NI_xDtOzI40sClm=w16383" alt="Nature">
+      <div class="photo-label">Nature</div>
+    </div>
+  </div>
+
+  <!-- SOCIAL ROW -->
+  <div class="social-row">
+    <a href="https://www.instagram.com/desolated.muse/" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUCb2SA0rUqglPNpqPby5h8ZpSi5y09Fm9ObXAQLQHGUI9EGSKlhmuMB8hYBacCiyZzlpAmD3uW_jfiFi1Vfs7D0mtsfbtN6TTEJlLRJLr9s9kOwaJpQnRTjBHLKgJ5eu5eArml0iWycgRRujuAj0ou1J5Ik-_KyzTnNPhJcAwcpzwAsryBzOVvINvjA38qgvBmb" alt="Instagram">
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUCPzLjph7t-swPoSLYaBf-pcSLVJ1EnHiZFq4EG3f84yupE53gkR5yk2Wm2ZD6Eg8K_tm3zijdIinLrhO2dT3-VX0AE-gSOookaQahTsVaF0mp9U-T2REEjuOi5CiW6cqi7FnkABngdmNEYaSwrxRhgADtTIQgxuCclwuqYdrV9QRBf2ZXOYUSU7clcH9ODICjC" alt="Facebook">
+    </a>
+    <a href="https://www.youtube.com/channel/UCoC1yRSLbeh9_NEPUGLED-Q" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUCQLYQjnQ4s9yDSUaPMipYYM0Z4yFmhX0XYQI6iXQ57Lww-Nk64JfqEEgx3EjWQokUuwCcBB7BXEYarvmXQmmCwhYHIJZ-pwpUYZyFx-uOYecctUFnY4dNLM2pPSLmAxaUEqHjxM0WQFh0wpEnsjQkQO6I18WKhZl0m1yIobpYgbRvl_90TSh-4MV13IIQMMA" alt="YouTube">
+    </a>
+    <a href="https://twitter.com/PhotographyPsyc" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUCac5XA9DPmdtYe3NTIfn8mNFtO7vD6sajfmXopDO4Sl5IldN1SCw-ileFBVOHlbTVfn6p3l8dqaoWYVLCUrhzcCpMxjSK1b5xA03XOCy31PcH1gB0s13VITpr_IQ4hsUPu0dXT1C2OH7IZhVvyQDHr5KYRe5SdwMDqvXylSnkZF0QZNLemgyA6Ms51QbY8ew" alt="Twitter">
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUC4KgMmtAaqIwF1u3I4ouMMmHBj-OZ_cbBQZZ-8-f4w6BmHDwU3E8cmdVrc2X3kRON6_ARVAJ2tAVQtjU2BpD_mg8RdXZTQHk8iiY1rljjE8sJoEG75rcnLAO41CkRqdXLbd1nLKcLVOdb48QohTSiANr7VJkmCRX0OYc-Bq2m07xur2o_4kLu8xly-BkiyptRO" alt="500px">
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUCZfv3l62euN59RJW7TDXQfJN1bYX-8oQiPMHCQlP94Evlexu8M_sL2byJpacgoOM7txuYiPntlm3sJneSSjW9Kjd3xqRtnnZEUYMQRE9DHZr8mff_aCdKisB6AVImCt8jxZA-JGFXRhrIZq3c5U5GtcZ5vViD-Mx0ydskg9faAQZ0tdlhfiO9icVt2As-HVGtW" alt="Picxy">
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUDF-HkfaYHIONfbT1nm5S-Fzzxz4kNxn7j3ktGzAGI7pf5I1XITFquGiOMGqR_9iYMI_UtGjyXVNmlfHPO__NYR5mPi5pK_eMkHFhY3QgFJ_lyi0cjdDVYCn0KPQcgjL8vz3P2SZZCr-r5D8etGIMOfJhkz3UPkZHP8fe8YIS7qA3pUYCpf-xLy3trGCCPxXw" alt="Unsplash">
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-icon">
+      <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUAKGaLvarlOOSinzzQwH2L45SDu4SZ8LTA_3RsEVvZzaz4FEm2zS6UPIzViybnHFA9TFofd75PZT8X4VLqoppUk3OrAXuywnr0EaGL2Nty0wf1KEmA0D5NMKa-1emviOx4GwhTagCxTaDnwZMEteCRNRYlfaHeKzmghoVBX_JrKTgBufk_VGxWZXxVTYmE8jxm6" alt="Pexels">
+    </a>
+  </div>
+
+  <!-- BOTTOM 3-COLUMN -->
+  <div class="gallery-3col-bottom">
+    <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUDoQQMT2YM9cV0Tg_KYqFatUA8Tj3MtGuQ2VU9VsE7kgBc_sAcYNo8XMvDz_yM0LnqO06LUoz0uVwFJi7hYwEl2d6JUOB4Q0McOmfesKZD3_FkTR_PO-zrGr1SJPWNLS-qhqvh6iQO5hUaOgw3Nbd-EkZORdcUvLNIA8mCqo6Wg5VX_0scCOA3T0oXLl78Ycg6JMuVxgQGl_xs6W-LpoNWdSUREITf2YLd5A4Y=w1280" alt="Nepal Temple">
+    <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUAKQeJtEGuXIGRyizZLt-_dHz7J8KUU7zDftzA7y31vHtGtKE1Z2NUJTuj6cFBt3SOR3PrWOXfoGmDFWdFEsDq9V9Iyqt3C_GfGePUWRSKF8c8i1DjYWFGKVw3GH2tA4N40A_q2gj9CBLjkyitAXXBT_ZCoD1ma4kkRex8Rnc7nNRDcXUWe9UKwN40nLGWRkELQYKERBhUNWKRfE3ZDLAoB-1yflXFmOCQWpV0=w1280" alt="Traditional Portrait">
+    <img src="https://lh3.googleusercontent.com/sitesv/AA5AbUCOYayEaaF_MEKST3bDR3AVL5jl1TbQrwdxUVAcRixN63W7JPx-BfLTFKNae5jN86G9mRQOym6F_Nq1wEawxqEWOO2YvmjhqQdG393s0wOtZq2XHt4JL04ZXNNiZiWXDZzqMCbnHmbYxlf4DkBuy5vGdV8y3Nrv6KG1P6Bk5eCzBjKtF25TAYMA2NyXbQl419B4L76U7H81B6V4OXnQMQf7SACvjdl5WRrQoqk=w1280" alt="Dome">
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer" style="background-image:url('https://lh3.googleusercontent.com/sitesv/AA5AbUBSmBbYPOSFueXf9XGZrl-eEVyafF-2-B00Tzx1KH5WqhoCLvS_iAYoPHUhMOthCqSoDdklEECzDUoNluDBE_x19DC-kOztuzmtbVm08Arl81xAiiHwcJkXg1wcXtv1vC5dJZQmxSYa6m7L38Ati9SJp6HdmClhksEwqyknRCgrd-LF5j7iN6B_ZzM=w16383')">
+    <a href="mailto:photography.psyc@gmail.com" class="footer-email">photography.psyc@gmail.com</a>
+  </div>
+
+</main>
+
+<!-- Info icon -->
+<button class="info-btn" aria-label="Info">ℹ</button>
+
+<script>
+  // Auto-advance carousels
+  document.querySelectorAll('.carousel').forEach(function(carousel) {
+    var track = carousel.querySelector('.carousel-track');
+    var slides = track.querySelectorAll('.carousel-slide');
+    var dotsContainer = carousel.querySelector('.carousel-dots');
+    var current = 0;
+    var total = slides.length;
+
+    // Build dots
+    slides.forEach(function(_, i) {
+      var dot = document.createElement('button');
+      dot.className = 'c-dot' + (i === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+      dot.addEventListener('click', function() { goTo(i); });
+      dotsContainer.appendChild(dot);
+    });
+
+    function goTo(n) {
+      current = (n + total) % total;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      dotsContainer.querySelectorAll('.c-dot').forEach(function(d, i) {
+        d.classList.toggle('active', i === current);
+      });
+    }
+
+    // Auto-advance with staggered offset per carousel index
+    var offset = parseInt(carousel.dataset.carousel, 10) * 1200;
+    setTimeout(function() {
+      setInterval(function() { goTo(current + 1); }, 4000);
+    }, offset);
+  });
+
+  // Sidebar toggle
+  document.getElementById('mainToggle').addEventListener('click', function() {
+    var sub = document.getElementById('mainSub');
+    var arrow = this.querySelector('.arrow');
+    var open = sub.style.display !== 'none';
+    sub.style.display = open ? 'none' : 'block';
+    arrow.textContent = open ? '▼' : '▲';
+  });
+</script>
+
+</body>
+</html>
